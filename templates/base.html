@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='images/Favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Dataset Management Platform</title>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">
+                <img src="{{ url_for('static', filename='images/Logo.png') }}" alt="">
+                <h1>Dataset Management Platform</h1>
+            </div>
+
+            {% if session.get("username") %}
+
+            <div class="user-menu">
+
+                <div class="user-details">
+                    <button class="user-btn">
+                        <img src="{{ url_for('static', filename='images/User.png') }}" alt="">
+                    </button>
+
+                    <div class="user-greeting">
+                        <h4>{{ session["username"] }}</h4>
+                        <p>Administrator</p>
+                    </div>
+
+                    <img src="{{ url_for('static', filename='images/Down.png') }}" alt="">
+                </div>
+
+                <div class="user-dropdown">
+                    <a href="{{ url_for('logout') }}">
+                        Logout
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+        </div>
+
+        <div class="sidebar">
+            <ul class="sidebar_menu">
+                <li><a class="{% if request.path == '/dashboard' %}active{% endif %}" href="/">
+                    <div class="image-container">
+                        <img src="{{ url_for('static', filename='images/Dashboard D.png') }}" alt="Default View" class="base-image">
+                        <img src="{{ url_for('static', filename='images/Dashboard H.png') }}" alt="Hover View" class="hover-image">
+                    </div>
+
+                    <div class="nav-title">
+                        <h1>Dashboard</h1>
+                    </div>
+
+                </a></li>
+
+                <li><a class="{% if request.path == '/upload' %}active{% endif %}" href="/upload">
+                    <div class="image-container">
+
+                        <img src="{{ url_for('static', filename='images/Upload D.png') }}" alt="Default View" class="base-image">
+                        <img src="{{ url_for('static', filename='images/Upload H.png') }}" alt="Hover View" class="hover-image">
+                    </div>
+
+                    <div class="nav-title">
+                        <h1>Upload</h1>
+                    </div>
+
+                </a></li>
+
+                <li><a class="{% if request.path == '/explorer' %}active{% endif %}" href="/explorer">
+                    <div class="image-container">
+
+                        <img src="{{ url_for('static', filename='images/Explorer D.png') }}" alt="Default View" class="base-image">
+                        <img src="{{ url_for('static', filename='images/Explorer H.png') }}" alt="Hover View" class="hover-image">
+                    </div>
+                    
+                    <div class="nav-title">
+                        <h1>Explorer</h1>
+                    </div>
+                    
+                </a></li>
+
+                <li><a class="{% if request.path == '/statistics' %}active{% endif %}" href="/statistics">
+                    <div class="image-container">
+
+                        <img src="{{ url_for('static', filename='images/Statistics D.png') }}" alt="Default View" class="base-image">
+                        <img src="{{ url_for('static', filename='images/Statistics H.png') }}" alt="Hover View" class="hover-image">                      
+                    </div>
+
+                    <div class="nav-title">
+                        <h1>Statistics</h1>
+                    </div>
+
+                </a></li>
+
+                <li><a class="{% if request.path == '/split' %}active{% endif %}" href="/split">
+                    <div class="image-container">
+
+                        <img src="{{ url_for('static', filename='images/Split D.png') }}" alt="Default View" class="base-image">
+                        <img src="{{ url_for('static', filename='images/Split H.png') }}" alt="Hover View" class="hover-image">
+                    </div>
+
+                    <div class="nav-title">
+                        <h1>Splitting</h1>
+                    </div>
+
+                </a></li>
+
+                <li><a class="{% if request.path == '/training' %}active{% endif %}" href="/training">
+                    <div class="image-container">
+
+                        <img src="{{ url_for('static', filename='images/Training D.png') }}" alt="Default View" class="base-image">
+                        <img src="{{ url_for('static', filename='images/Training H.png') }}" alt="Hover View" class="hover-image">
+                    </div>
+
+                    <div class="nav-title">
+                        <h1>Training</h1>
+                    </div>
+
+                </a></li>
+
+                <li><a class="{% if request.path == '/prediction' %}active{% endif %}" href="/prediction">
+                    <div class="image-container">
+
+                        <img src="{{ url_for('static', filename='images/Prediction D.png') }}" alt="Default View" class="base-image">
+                        <img src="{{ url_for('static', filename='images/Prediction H.png') }}" alt="Hover View" class="hover-image">
+                    </div>
+
+                    <div class="nav-title">
+                        <h1>Prediction</h1>
+                    </div>
+                    
+                </a></li>
+            </ul>
+        </div>
+
+        <div class="main">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+
+                    <div class="flash-overlay">
+
+                        <div class="flash-modal">
+
+                            <img src="{{ url_for('static', filename='images/Blocked.png') }}" alt="">
+
+                            <h3>Alert</h3>
+
+                            <p>{{ messages[0] }}</p>
+
+                            <button
+                            class="close-button"
+                            type="button"
+                            onclick="
+                                this.closest('.flash-overlay')
+                                .remove()
+                            ">
+                                Close
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+            {% endwith %}
+             
+            <div
+            id="properties-modal"
+            class="flash-overlay"
+            style="display:none;"
+            >
+
+                <div class="flash-modal" id="model-properties">
+
+                    <h3>Properties</h3>
+
+                    <div id="properties-content">
+
+                    </div>
+
+                    <button
+                    class="close-button"
+                    type="button"
+                    onclick="
+                    document
+                    .getElementById(
+                    'properties-modal'
+                    )
+                    .style.display='none'
+                    ">
+                        Close
+                    </button>
+
+                </div>
+
+            </div>
+            {% block content %}
+            {% endblock %}
+
+        </div>
+
+    </div>
+
+    <script>
+
+        document.addEventListener(
+            "click",
+            function(e){
+
+                const menu =
+                document.querySelector(
+                    ".user-menu"
+                );
+
+                if(!menu){
+                    return;
+                }
+
+                if(
+                    menu.contains(
+                        e.target
+                    )
+                ){
+
+                    menu.classList.toggle(
+                        "active"
+                    );
+
+                }else{
+
+                    menu.classList.remove(
+                        "active"
+                    );
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+    <script>
+
+    document.addEventListener(
+        "click",
+        function(e){
+
+            document
+            .querySelectorAll(
+                ".item-menu"
+            )
+            .forEach(menu => {
+
+                if(
+                    menu.contains(
+                        e.target
+                    )
+                ){
+
+                    menu.classList.toggle(
+                        "active"
+                    );
+
+                }else{
+
+                 menu.classList.remove(
+                        "active"
+                    );
+
+                }
+
+            });
+
+        }
+    );
+
+    </script>
+
+    <script>
+
+        function renameItem(oldPath){
+
+            const newName = prompt(
+                "Enter new name:"
+            );
+
+            if(!newName){
+                return;
+            }
+
+            const form = document.createElement(
+                "form"
+            );
+
+            form.method = "POST";
+            form.action = "/rename_item";
+
+            form.innerHTML = `
+                <input
+                    type="hidden"
+                    name="old_path"
+                    value="${oldPath}"
+                >
+
+                <input
+                    type="hidden"
+                    name="new_name"
+                    value="${newName}"
+                >
+            `;
+
+            document.body.appendChild(
+                form
+            );
+
+            form.submit();
+        }
+
+    </script>
+
+    <script>
+
+    function renameModel(modelName){
+
+        const newName = prompt(
+            "Enter model name:"
+        );
+
+        if(!newName){
+            return;
+        }
+
+        const form = document.createElement(
+            "form"
+        );
+
+        form.method = "POST";
+
+        form.action = "/rename_model";
+
+        form.innerHTML = `
+            <input
+                type="hidden"
+                name="old_name"
+                value="${modelName}"
+            >
+
+            <input
+                type="hidden"
+                name="new_name"
+                value="${newName}"
+            >
+        `;
+
+        document.body.appendChild(
+            form
+        );
+
+        form.submit();
+    }
+
+    </script>
+
+    <script>
+    window.addEventListener("beforeunload", function () {
+        localStorage.setItem(
+            "scrollPosition",
+            window.scrollY
+        );
+    });
+
+    window.addEventListener("load", function () {
+        const scrollPos = localStorage.getItem(
+            "scrollPosition"
+        );
+
+        if (scrollPos) {
+            window.scrollTo(
+                0,
+                parseInt(scrollPos)
+            );
+        }
+    });
+    </script>
+
+    <script>
+
+    async function showProperties(
+    itemPath
+    ){
+
+        console.log(
+        "ITEM PATH:",
+        itemPath
+        );
+
+    try{
+
+        const response =
+        await fetch(
+            `/properties?path=${
+                encodeURIComponent(
+                    itemPath
+                )
+            }`
+        );
+
+        console.log(
+            "STATUS:",
+            response.status
+        );
+
+        const data =
+        await response.json();
+
+        document
+        .getElementById(
+            "properties-content"
+        )
+        .innerHTML = `
+            <p>Name: ${data.name}</p>
+            <p>Path: ${data.path}</p>
+            <p>Size: ${data.size}</p>
+            <p>Type: ${
+            data.is_folder
+            ? "Folder"
+            : "File"
+            }</p>
+        `;
+
+        document
+        .getElementById(
+            "properties-modal"
+        )
+        .style.display = "flex";
+
+    }catch(error){
+
+        console.error(
+            error
+        );
+
+    }
+
+}
+
+    </script>
+</body>
+</html>

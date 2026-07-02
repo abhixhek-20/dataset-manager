@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}
+Statistics
+{% endblock %}
+
+{% block content %}
+
+<div class="content">
+
+    <div class="dataset-content">
+
+        <h2>Dataset Distribution</h2>
+
+            <div class="distribution-layout">
+                <div class="chart-side">
+                    <canvas id="datasetPieChart"></canvas>
+                </div>
+
+                <div class="distribution-stats">
+
+                    <div class="image-item chart-item">
+                        
+                        <h3>Images</h3>
+                        <p>{{ stats.dataset_types.images }}</p>
+                        
+                    </div>
+
+                    <div class="video-item chart-item">
+
+                        <h3>Videos</h3>                
+                        <p>{{ stats.dataset_types.videos }}</p>
+
+                    </div>
+
+                    <div class="audio-item chart-item">
+
+                        <h3>Audio</h3>
+                        <p>{{ stats.dataset_types.audio }}</p>
+    
+                    </div>
+
+                    <div class="text-item chart-item" >
+
+                        <h3>Texts</h3>
+                        <p>{{ stats.dataset_types.texts }}</p>
+
+                    </div>
+                </div>
+            </div>
+    </div>
+
+    <div class="dataset-content">
+
+        <h2>Largest Datasets</h2>
+
+        <div class="file-list">
+
+            {% for dataset in stats.largest_datasets %}
+
+            <div class="file-item">
+
+                <div class="file-info">
+
+                    <h4>
+                        {{ dataset.name }}
+                    </h4>
+
+                    <p>
+                        {{ dataset.size }} 
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    
+
+    const ctx = document.getElementById(
+        "datasetPieChart"
+    );
+
+    const chartData = [
+        {{ stats.dataset_types.images }},
+        {{ stats.dataset_types.videos }},
+        {{ stats.dataset_types.audio }},
+        {{ stats.dataset_types.texts }}
+    ];
+
+    const total = chartData.reduce(
+        (a, b) => a + b,
+        0
+    );
+
+    new Chart(ctx, {
+
+        type: "doughnut",
+
+        data: {
+
+            labels:total === 0
+                ? ["No Data"]:
+                [
+                "Images",
+                "Videos",
+                "Audio",
+                "Texts"
+                ],
+
+            datasets: [{
+                data: total === 0
+                ? [1]
+                : chartData,
+
+                hoverOffset: 10,
+                borderWidth: 2,
+
+                backgroundColor:total === 0
+                ? ["#6b7280"]:
+                [
+                    "#ff3030",
+                    "#0047AB",
+                    "#50C878",
+                    "#ffd54d"
+                ],
+
+                borderWidth: 1,
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+            radius:"95%",
+            cutout: "65%",
+            animation: {
+
+                radius: {
+                    duration: 500,
+                    easing: "easeOutQuart"
+                },
+
+                animateRotate: true,
+                animateScale: true,
+                duration: 1500
+
+        },
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+</script>
+
+{% endblock %}

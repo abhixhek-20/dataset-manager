@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}
+Login
+{% endblock %}
+
+{% block content %}
+
+<div class="login-page">
+    <div class="login">
+        
+        <div class="avatar">
+            <img src="{{ url_for('static', filename='images/avatar.png') }}" alt="">
+
+            <h1>Welcom Back!</h1>
+        </div>
+
+        <div class="login-detail">
+            <form method="POST" class="Box">
+
+            <label for="email">Email:</label>
+            <input type="email" name="email" placeholder="Email" required>
+
+            <br>
+            <br>
+
+            <label for="password">Password:</label>
+            <input type="password" name="password" placeholder="Password" required>
+
+            <br>
+            <br>
+
+            <button class="login-button" type="submit">Login</button>
+
+            <div class="optional">
+                <hr>
+                <p>or</p>
+                <hr>
+            </div>
+
+            <p>Don't have an account?</p>
+
+            <a href="{{ url_for('register') }}">Register</a>
+            
+        </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}
+Prediction
+{% endblock %}
+
+{% block content %}
+
+<div class="explorer-container">
+
+    <div class="dataset-content">
+
+    <div class="dataset-header">
+        <h2>Saved Models</h2>
+    </div>
+
+    <div class="dataset-grid">
+
+        {% for model in saved_models %}
+
+        <div class="dataset-card">
+
+            <div class="item-info">
+                <a href="{{ url_for(
+                'prediction',
+                model=model.name
+                ) }}">
+
+                <img src="{{ url_for(
+                'static',
+                filename='images/Brain.png'
+                ) }}">
+
+                <h4>{{ model.name }}</h4>
+
+            </a>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    </div>
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>Selected Model Summary</h2>
+        </div>
+
+        {% if selected_model %}
+
+        <div class="dataset-grid">
+            <div class="prediction-summary">
+                <p>
+                    Name :
+                    {{ selected_model.name }}
+                </p>
+            </div>    
+
+            <div class="prediction-summary">
+                <p>
+                    Classes :
+                    {{ selected_model.classes }}
+                </p>
+            </div>
+
+            <div class="prediction-summary">
+                <p>
+                    Architecture :
+                    {{ selected_model.architecture }}
+                </p>
+            </div>
+
+            <div class="prediction-summary">
+                <p>
+                    Accuracy :
+                    {{ selected_model.accuracy }}%
+                </p>
+            </div>
+
+            <div class="prediction-summary">
+                <p>
+                    Created :
+                    {{ selected_model.created }}
+                </p>
+            </div>
+            
+        </div>
+
+        {% else %}
+
+        <div class="model-details">
+            <p>No model selected.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>Upload Images</h2>
+        </div>
+
+
+        {% if selected_model %}
+
+        <form class="form-grid" method="POST"
+        action="{{ url_for('prediction') }}"
+        enctype="multipart/form-data">
+
+            <input
+                type="hidden"
+                name="model_name"
+                value="{{ selected_model.name }}"
+            >
+
+            <div class="train-form">
+                <input
+                type="file"
+                name="images"
+                multiple
+                accept="image/*"
+                required
+                >
+            </div>
+
+            <button class="train-button" type="submit">
+                Predict
+            </button>
+
+        </form>
+        {% else %}
+
+        <div class="upload-details">
+            <p>
+                Select a model first.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="dataset-content">
+
+    <div class="dataset-header">
+        <h2>Prediction Results</h2>
+    </div>
+
+    {% if prediction_results %}
+
+    <div class="file-list">
+
+        {% for result in prediction_results %}
+
+        <div class="file-item">
+            <div class="file-thumbnail">
+                <img
+                class="prediction-thumbnail"
+                src="{{ result.thumbnail }}"
+                >
+            </div>
+
+            <div class="file-info">
+
+                <h4>{{ result.filename }}</h4>
+                <p>Prediction : {{ result.prediction }}</p>
+                <p>Confidence : {{ result.confidence }}%</p>
+
+            </div>
+        </div> 
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="prediction-details">
+        <p>No predictions yet.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+</div>
+
+{% endblock %}

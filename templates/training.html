@@ -1,0 +1,805 @@
+{% extends "base.html" %}
+
+{% block title %}
+Training
+{% endblock %}
+
+{% block content %}
+
+<div class="explorer-container">
+
+    <div class="datatype_content">
+
+        <div class="dataset-header">
+            <h2>Dataset Types</h2>
+        </div>
+
+        <div class="datatype_grid">
+
+            <div class="image-datatype">
+                <a href="{{ url_for('training', type='images') }}">
+                    <img src="{{ url_for('static', filename='images/Images.png') }}">
+                    Images
+                    <p>{{ counts.images }} Datasets</p>
+                </a>
+            </div>
+
+            <div class="video-datatype">
+                <a href="{{ url_for('training', type='videos') }}">
+                    <img src="{{ url_for('static', filename='images/Video.png') }}">
+                    Videos
+                    <p>{{ counts.videos }} Datasets</p>
+                </a>
+            </div>
+
+            <div class="text-datatype">
+                <a href="{{ url_for('training', type='texts') }}">
+                    <img src="{{ url_for('static', filename='images/Text.png') }}">
+                    Texts
+                    <p>{{ counts.texts }} Datasets</p>
+                </a>
+            </div>
+
+            <div class="audio-datatype">
+                <a href="{{ url_for('training', type='audio') }}">
+                    <img src="{{ url_for('static', filename='images/Audio.png') }}">
+                    Audio
+                    <p>{{ counts.audio }} Datasets</p>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>{{ selected_type.title() }} Datasets</h2>
+        </div>
+
+        <div class="dataset-grid">
+
+            {% for dataset in datasets %}
+
+            <div class="dataset-card">
+
+                <div class="item-info">
+                    <a href="{{ url_for(
+                    'training',
+                    type=selected_type,
+                    dataset=dataset
+                    ) }}">
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                    ) }}">
+
+                    <h4>{{ dataset }}</h4>
+                    </a>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% if selected_dataset %}
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>Available Splits</h2>
+        </div>
+
+        <div class="dataset-grid">
+
+            {% for split in available_splits %}
+
+            <div class="dataset-card">
+
+                <div class="item-info">
+                    <a href="{{ url_for(
+                    'training',
+                    type=selected_type,
+                    dataset=selected_dataset,
+                    split_name=split
+                    ) }}">
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                    ) }}">
+
+                    <h4>{{ split }}</h4>
+                    </a>
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% if selected_split_name %}
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>Selected Split Summary</h2>
+        </div>
+
+        <div class="dataset-grid">
+
+            <div class="split-summary">
+                <p>
+                    Dataset :
+                    {{ selected_dataset }}
+                </p>
+            </div>
+
+            <div class="split-summary">
+                <p>
+                    Split :
+                    {{ selected_split_name }}
+                </p>
+            </div>
+
+            <div class="split-summary">
+                <p>
+                    Classes :
+                    {{ total_classes }}
+                </p>
+            </div>
+
+            <div class="split-summary">
+                <p>
+                    Train Files :
+                    {{ train_count }}
+                </p>
+            </div>
+
+            <div class="split-summary">
+                <p>
+                    Validation Files :
+                    {{ validation_count }}
+                </p>
+            </div>
+
+            <div class="split-summary">
+                <p>
+                    Test Files :
+                    {{ test_count }}
+                </p>
+            </div>
+
+        </div>
+
+        <br>
+
+        {% if detected_classes %}
+
+        <div class="dataset-header">
+            <h2>Detected Classes :
+                {{ detected_classes|length }}
+            </h2>
+        </div>
+
+        <div class="dataset-grid">
+
+            {% for cls in detected_classes %}
+
+            <div class="split-summary">
+                <p>{{ cls }}</p>
+            </div>
+
+                {% endfor %}
+            </div>  
+
+    {% endif %}
+    
+    </div>
+
+    
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>Training Configuration</h2>
+        </div>
+
+        {% if not training_supported %}
+        <br>
+
+        <div class="training-details">
+
+            <p>Training Not Available.</p>
+            <p>CNN training requires a labeled image dataset.</p>
+
+        </div>
+
+    </div>
+
+    {% else %}
+        
+        <form method="POST" onsubmit="sessionStorage.removeItem('trainingReloaded');">
+
+            <div class="form-grid">
+
+                <div class="train-form">
+                    <label>Architecture :</label>
+                    <select name="architecture">
+                        <option value="simple_cnn">Simple CNN</option>
+                    </select>
+                </div>
+
+                <div class="train-form">
+                    <label>Epochs :</label>
+                    <input
+                        type="number"
+                        name="epochs"
+                        value="10"
+                    >
+                </div>
+
+                <div class="train-form">
+                    <label>Batch Size :</label>
+                    <input
+                        type="number"
+                        name="batch_size"
+                        value="32"
+                    >
+                </div>
+
+                <div class="train-form">
+                    <label>Image Size :</label>
+                    <input
+                        type="number"
+                        name="image_size"
+                        value="256"
+                    >
+                </div>
+
+                <div class="train-form">
+                    <label>Learning Rate :</label>
+                    <input
+                        type="number"
+                        step="0.0001"
+                        name="learning_rate"
+                        value="0.001"
+                    >
+                </div>
+
+                <input
+                    type="hidden"
+                    name="dataset_type"
+                    value="{{ selected_type }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="dataset_name"
+                    value="{{ selected_dataset }}"
+                >
+                <input
+                    type="hidden"
+                    name="split_name"
+                    value="{{ selected_split_name }}"
+                >
+            </div>
+
+            <br>
+
+            <button class="train-button" type="submit">Start Training</button>
+            
+
+        </form>
+
+    </div>
+
+    {% endif %}
+
+    <div class="dataset-content">
+        <div class="train-grid">
+            <div class="train_status">
+                <div class="dataset-header">
+                    <h2>Training Status</h2>
+                </div>
+
+                <br>
+
+                <div class="dataset-grid">
+                    <div class="split-summary">
+                        <p>
+                        Status:
+                        <span id="training-status">
+                            Not Started
+                        </span>
+                        </p>
+                    </div>
+
+                    <div class="split-summary">
+                        <p>
+                        Epoch:
+                        <span id="training-epoch">
+                        0 / 0
+                        </span>
+                        </p>
+                    </div>
+                
+                    <div class="split-summary">
+                        <p>
+                        Accuracy:
+                        <span id="training-accuracy">
+                        0%
+                        </span>
+                        </p>
+                    </div>
+                </div>
+
+                <br>
+
+                <div class="progress-container">
+
+                    <div
+                    class="progress-fill"
+                    id="training-progress"
+                    >
+                    </div>
+                </div>
+                
+            </div>
+
+            <div class="train_result">
+                <div class="dataset-header">
+                    <h2>Training Results</h2>
+                </div>
+
+                <br>
+                <div class="dataset-grid">
+                    <div class="split-summary">
+                        <p>
+                        Accuracy:
+                            <span id="result-accuracy">
+                                {{ training_accuracy or "-" }}
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="split-summary">
+                        <p>
+                        Loss:
+                            <span id="result-loss">
+                                {{ training_loss or "-" }}
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="split-summary">
+                        <p>
+                        Classes:
+                            <span id="result-classes">
+                                {{ training_classes or "-" }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        
+    </div>
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>Saved Models</h2>
+        </div>
+
+        {% if saved_models %}
+
+        <div class="table-content">
+            <table class="model-table">
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Classes</th>
+                    <th>Architecture</th>
+                    <th>Accuracy</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+
+            <tbody id="saved-models-body">
+
+                {% for model in saved_models %}
+
+                <tr class="data-row">
+                    <td class="first-data">{{ model.name }}</td>
+                    <td>{{ model.classes }}</td>
+                    <td>{{ model.architecture }}</td>
+                    <td>{{ model.accuracy }}%</td>
+                    <td class="last-data">
+
+                        <div
+                            style="
+                            display:flex;
+                            justify-content:space-between;
+                            align-items:center;"
+                        >
+
+                            <span>{{ model.created }}</span>
+
+                            <button
+                                class="menu-btn"
+                                data-model="{{ model.name }}">
+                                ⋮
+                            </button>
+                        </div>   
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+            </table>
+            
+            <div id="context-menu">
+
+                <a href="#" id="rename-model">Rename</a>
+                <a href="#" id="delete-model">Delete</a>
+                <a href="#" id="download-model">Download</a>
+                <a href="#" id="properties-model">Properties</a>
+
+            </div>
+        </div>
+
+        {% else %}
+
+        <p>No model generated yet.</p>
+
+        {% endif %}
+
+    </div>
+    {% endif %}
+    {% endif %}
+
+</div>
+
+<div
+    id="properties-modal"
+    class="flash-overlay"
+    style="display:none;">
+
+    <div class="flash-modal">
+
+        <imgsrc="{{ url_for('static', filename='images/Properties.png') }}">
+
+        <h3>Model Properties</h3>
+
+        <div id="properties-content"></div>
+
+        <button
+            class="close-button"
+            onclick="document.getElementById('properties-modal').style.display='none'">
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+let selectedModel = "";
+
+let lastStatus = "";
+
+async function updateTrainingStatus() {
+
+    try {
+
+        const response = await fetch(
+            "/training_status"
+        );
+
+        const data = await response.json();
+
+        document.getElementById(
+            "training-status"
+        ).textContent = data.status;
+
+        document.getElementById(
+            "training-epoch"
+        ).textContent =
+            data.epoch + " / " + data.total_epochs;
+
+        document.getElementById(
+            "training-accuracy"
+        ).textContent =
+            data.accuracy + "%";
+
+        document.getElementById(
+            "training-progress"
+        ).style.width =
+            data.progress + "%";
+
+        if (
+            data.status === "Completed" &&
+            lastStatus !== "Completed"
+        ) {
+
+            lastStatus = "Completed";
+
+            await loadModels();
+
+        }
+
+        if (data.status === "Training") {
+
+            lastStatus = "Training";
+
+        }
+    }
+
+    catch(error) {
+
+        console.log(error);
+
+    }
+
+}
+
+updateTrainingStatus();
+
+const trainingTimer = setInterval(
+    updateTrainingStatus,
+    1000
+);
+
+async function loadModels() {
+
+    const response = await fetch("/models");
+    const models = await response.json();
+
+    const tbody = document.getElementById("saved-models-body");
+
+    tbody.innerHTML = "";
+
+    if (models.length === 0) {
+
+        document.getElementById("result-accuracy").textContent = "-";
+        document.getElementById("result-loss").textContent = "-";
+        document.getElementById("result-classes").textContent = "-";
+
+        return;
+    }
+
+    const latest = models[0];
+
+    document.getElementById("result-accuracy").textContent =
+        latest.accuracy + "%";
+    document.getElementById("result-loss").textContent =
+        latest.loss;
+    document.getElementById("result-classes").textContent =
+        latest.classes;
+
+    models.forEach(model => {
+
+        tbody.innerHTML += `
+        <tr class="data-row">
+
+            <td class="first-data">${model.name}</td>
+            <td>${model.classes}</td>
+            <td>${model.architecture}</td>
+            <td>${model.accuracy}%</td>
+            <td class="last-data">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span>${model.created}</span>
+
+                    <button
+                        class="menu-btn"
+                        data-model="${model.name}">
+                        ⋮
+                    </button>
+                </div>
+            </td>
+        </tr>
+        `;
+    });
+
+    initializeModelMenu();
+}
+
+function initializeModelMenu() {
+
+    const menu = document.getElementById("context-menu");
+
+    document.querySelectorAll(".menu-btn").forEach(button => {
+
+        button.onclick = function (e) {
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            selectedModel = this.dataset.model;
+
+           const rect = this.getBoundingClientRect();
+
+            const menuHeight = 170; // Approximate height of the menu
+
+            menu.style.left = (rect.right - 100) + "px";
+
+            if (window.innerHeight - rect.bottom < menuHeight) {
+
+                // Open upward if there isn't enough space below
+                menu.style.top = (rect.top - menuHeight) + "px";
+
+            } else {
+
+                // Otherwise open downward
+                menu.style.top = (rect.bottom + 10) + "px";
+
+            }
+
+            menu.style.display = "block";
+
+        };
+
+    });
+
+    document.onclick = function () {
+
+        menu.style.display = "none";
+
+    };
+
+    menu.onclick = function (e) {
+
+        e.stopPropagation();
+
+    };
+
+}
+
+document.getElementById("delete-model").onclick = function (e) {
+
+    e.preventDefault();
+
+    if (!confirm("Delete this model?"))
+        return;
+
+    fetch(
+        "/delete_model?model_name=" +
+        encodeURIComponent(selectedModel)
+    )
+    .then(r => r.json())
+    .then(async data => {
+
+        if (data.success) {
+            await loadModels();
+            document.getElementById("context-menu").style.display = "none";
+
+        }
+    });
+
+};
+
+document.getElementById("rename-model").onclick = async function (e) {
+
+    e.preventDefault();
+
+    let newName = prompt(
+        "Enter new model name:",
+        selectedModel.replace(".keras", "")
+    );
+
+    if (
+        !newName
+    )
+        return;
+
+    newName = newName.trim();
+
+    if (newName === "")
+        return;
+
+    if (!newName.endsWith(".keras")) {
+
+        newName += ".keras";
+
+    }
+
+    const response = await fetch(
+
+        "/rename_model?" +
+
+        "old_name=" +
+
+        encodeURIComponent(
+            selectedModel
+        )
+
+        +
+
+        "&new_name=" +
+
+        encodeURIComponent(
+            newName
+        )
+
+    );
+
+    const data = await response.json();
+
+    if (data.success) {
+
+        document.getElementById(
+            "context-menu"
+        ).style.display = "none";
+
+        await loadModels();
+
+    }
+
+};
+
+document.getElementById("download-model").onclick = function(e){
+
+    e.preventDefault();
+    window.location =
+        "/download_model?model_name=" +
+        encodeURIComponent(selectedModel);
+
+    document.getElementById(
+        "context-menu"
+    ).style.display = "none";
+};
+
+document.getElementById("properties-model").onclick = async function(e){
+
+    e.preventDefault();
+
+    const response = await fetch(
+
+        "/model_properties?model_name=" +
+        encodeURIComponent(selectedModel)
+
+    );
+
+    const data = await response.json();
+    document.getElementById(
+        "properties-content"
+    ).innerHTML = `
+
+        <p>Name: ${data.name}</p>
+        <p>Architecture: ${data.architecture}</p>
+        <p>Accuracy: ${data.accuracy}%</p>
+        <p>Loss: ${data.loss}</p>
+        <p>Classes: ${data.classes}</p>
+        <p>Created: ${data.created}</p>
+        <p>Size: ${data.size} MB</p>
+
+    `;
+
+    document.getElementById(
+        "properties-modal"
+    ).style.display = "flex";
+
+    document.getElementById(
+        "context-menu"
+    ).style.display = "none";
+
+};
+
+</script>
+
+{% endblock %}

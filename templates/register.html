@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}
+Register
+{% endblock %}
+
+{% block content %}
+
+<div class="register-page">
+    <div class="register">
+
+        <div class="avatar1">
+            <img src="{{ url_for('static', filename='images/avatar.png') }}" alt="">
+
+            <h1>Create an account</h1>
+        </div>
+
+        <div class="register-details">
+            <form method="POST" class="Box">  
+
+            <label for="text">Username:</label>
+            <input type="text" name="username" placeholder="Username" required>
+
+            <br>
+            <br>
+
+            <label for="email">Email:</label>
+            <input type="email" name="email" placeholder="Email" required>
+
+            <br>
+            <br>
+
+            <label for="password">Password:</label>
+            <input type="password" name="password" placeholder="Password" required>
+
+            <br>
+            <br>
+
+            <button class="register-button" type="submit">Register</button>
+
+            <div class="optional">
+                <hr>
+                <p>or</p>
+                <hr>
+            </div>
+
+            <p>Already have an account?</p>
+
+            <a href="{{ url_for('login') }}">Login</a>
+
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

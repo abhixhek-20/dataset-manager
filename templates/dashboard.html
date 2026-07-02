@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+
+
+    <div class="content">
+        <h2>Summary</h2>
+
+        <div class="dash_cards1">
+        
+            <div class="total-files">
+                <div class="card-info">
+                    <h3>Total Files</h3>
+                    <p>{{ stats.files }}</p>
+                </div>
+
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/Total Files.png') }}" alt="">
+                </div>
+            </div>
+
+            <div class="total-datasets">
+                <div class="card-info">
+                    <h3>Total Datasets</h3>
+                    <p>{{ stats.datasets }}</p>
+                </div>
+
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/Total Datasets.png') }}" alt="">
+                </div>
+            </div>
+
+            <div class="storage-used">
+                <div class="card-info">
+                    <h3>Storage Used</h3>
+                    <p>{{ stats.size_mb }}</p>
+                </div>
+
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/Total Storage.png') }}" alt="">
+                </div>
+            </div>
+
+            <div class="total-classes">
+                <div class="card-info">
+                    <h3>Total Classes</h3>
+                    <p>{{ stats.classes }}</p>
+                </div>
+
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/Total Classes.png') }}" alt="">
+                </div>
+            </div>
+
+            <div class="total-models">
+                <div class="card-info">
+                    <h3>Total Models</h3>
+                    <p>{{ stats.models }}</p>
+                </div>
+
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/Total Model.png') }}" alt="">
+                </div>
+            </div>
+
+            <div class="total-splits">
+                <div class="card-info">
+                    <h3>Total Splits</h3>
+                    <p>{{ stats.splits }}</p>
+                </div>
+
+                <div class="card-image">
+                <img src="{{ url_for('static', filename='images/Total Split.png') }}" alt="">
+            </div>
+            </div>
+
+
+            
+        </div>
+        
+        <br>
+        <h2>Dataset Types</h2>
+
+        <div class="dash_cards2">
+
+            <div class="image-card">
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/Images.png') }}" alt="">
+                </div>
+                <div class="card-info">
+                    <h3>Images</h3>
+                    <p>{{ counts.images }}</p>
+                </div>
+            </div>
+
+            <div class="video-card">
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/Video.png') }}" alt="">
+                </div>
+                <div class="card-info">
+                    <h3>Videos</h3>
+                    <p>{{ counts.videos }}</p>
+                </div>
+            </div>
+
+            <div class="text-card">
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/Text.png') }}" alt="">
+                </div>
+                <div class="card-info">
+                    <h3>Texts</h3>
+                    <p>{{ counts.texts }}</p>
+                </div>
+            </div>
+
+            <div class="audio-card">
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/Audio.png') }}" alt="">
+                </div>
+                <div class="card-info">
+                    <h3>Audios</h3>
+                    <p>{{ counts.audio }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="recent-activity">
+        <h2>Recent Activity</h2>
+            <div class="file-list">
+                {% for activity in activities %}
+                <div class="file-item">
+                    <div class="file-info">
+                        <h4>{{ activity[1] }}</h4>
+                        <p>{{ activity[2] }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    
+
+{% endblock %}

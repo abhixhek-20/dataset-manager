@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}
+Upload Dataset
+{% endblock %}
+
+{% block content %}
+
+<div class="upload">
+    <div class="upload-box">
+
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+
+            <label class="dataset_type">
+                <h2>Dataset Type:</h2>
+            </label>
+
+            <select class="type_button" name="dataset_type" required>
+                <option value="images">Images</option>
+                <option value="videos">Videos</option>
+                <option value="texts">Texts</option>
+                <option value="audio">Audio</option>
+            </select>
+
+            <br>
+            <br>
+            
+            <div class="drop-zone" id="dropZone">
+
+                <img src="{{ url_for('static', filename='images/Upload.png') }}" alt="">
+
+                <p>Drag & Drop archives here</p>
+
+                <p>or</p>
+
+                <br>
+
+                <label for="upload" class="choose_file">
+                    Browse Files
+                </label>
+
+                <input
+                    class="choose_button"
+                    id="upload"
+                    type="file"
+                    name="files"
+                    multiple
+                    hidden
+                >
+
+                <p id="selected-file">No file selected</p>
+
+            </div>
+
+            <br>
+            <br>
+
+            <button type="submit" class="upload_button">Upload Dataset</button>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+
+const dropZone =
+    document.getElementById(
+        "dropZone"
+    );
+
+const fileInput =
+    document.getElementById(
+        "upload"
+    );
+
+const selectedFile =
+    document.getElementById(
+        "selected-file"
+    );
+
+    fileInput.addEventListener(
+    "change",
+    () => {
+
+        if(
+            fileInput.files.length === 1
+        ){
+
+            selectedFile.textContent =
+                fileInput.files[0].name;
+
+        }
+        else{
+
+            selectedFile.textContent =
+                fileInput.files.length +
+                " files selected";
+
+        }
+
+    }
+);    
+
+dropZone.addEventListener(
+    "dragover",
+    (e) => {
+
+        e.preventDefault();
+
+        dropZone.classList.add(
+            "drag-active"
+        );
+
+    }
+);
+
+dropZone.addEventListener(
+    "dragleave",
+    () => {
+
+        dropZone.classList.remove(
+            "drag-active"
+        );
+
+    }
+);
+
+dropZone.addEventListener(
+    "drop",
+    (e) => {
+
+        e.preventDefault();
+
+        dropZone.classList.remove(
+            "drag-active"
+        );
+
+        const files =
+            Array.from(
+                e.dataTransfer.files
+            );
+
+        const allowedArchives = [
+            ".zip",
+            ".rar",
+            ".7z"
+        ];
+
+        const invalidFile =
+            files.find(file => {
+
+                const extension =
+                    "." +
+                    file.name
+                    .split(".")
+                    .pop()
+                    .toLowerCase();
+
+                return !allowedArchives.includes(
+                    extension
+                );
+
+            });
+
+        if(invalidFile){
+
+            alert(
+                "Drag & Drop only supports ZIP, RAR and 7Z archives."
+            );
+
+            return;
+        }
+
+        fileInput.files =
+            e.dataTransfer.files;
+
+            if(
+                fileInput.files.length === 1
+            ){
+
+                selectedFile.textContent =
+                    fileInput.files[0].name;
+
+            }
+            else{
+
+                selectedFile.textContent =
+                    fileInput.files.length +
+                    " files selected";
+
+            }
+
+    }
+);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,550 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dataset Explorer
+{% endblock %}
+
+{% block content %}
+
+
+
+<div class="explorer-container">
+
+    <div class="breadcrumb">
+
+    <a href="/explorer">Explorer</a>
+
+    {% if selected_type %}
+        <span> / </span>
+
+        <a href="{{ url_for(
+            'explorer',
+            type=selected_type
+        ) }}">
+            {{ selected_type.title() }}
+        </a>
+    {% endif %}
+
+    {% if selected_dataset %}
+        <span> / </span>
+
+        <a href="{{ url_for(
+            'explorer',
+            type=selected_type,
+            dataset=selected_dataset
+            ) }}">
+            {{ selected_dataset }}
+        </a>
+    {% endif %}
+
+    {% if selected_folder %}
+    <span> / </span>
+    <span class="current-breadcrumb">
+        {{ selected_folder }}
+    </span>
+    {% endif %}
+
+</div>
+
+    <div class="datatype_content">
+
+        <h2>Dataset Types</h2>
+
+        <div class="datatype_grid">
+
+            <div class="image-datatype">
+                <a href="{{ url_for('explorer', type='images') }}"><img src="{{ url_for('static', filename='images/Images.png') }}" alt="">Images<p>{{ counts.images }} Datasets</p></a>
+                
+            </div>
+            <div class="video-datatype">
+                <a href="{{ url_for('explorer', type='videos') }}"><img src="{{ url_for('static', filename='images/Video.png') }}" alt="">Videos<p>{{ counts.videos }} Datasets</p></a>
+                
+            </div>
+            <div class="text-datatype">
+                <a href="{{ url_for('explorer', type='texts') }}"><img src="{{ url_for('static', filename='images/Text.png') }}" alt="">Texts<p>{{ counts.texts }} Datasets</p></a>
+                
+            </div>
+            <div class="audio-datatype">               
+                <a href="{{ url_for('explorer', type='audio') }}"><img src="{{ url_for('static', filename='images/Audio.png') }}" alt="">Audios<p>{{ counts.audio }} Datasets</p></a>
+                
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+
+            <h2>{{ selected_type.title() }} Datasets</h2>
+
+            <form method="GET" class="search-form">
+
+                <input
+                    type="hidden"
+                    name="type"
+                    value="{{ selected_type }}"
+                >
+
+                <input
+                    type="text"
+                    name="search"
+                    class="search-input"
+                    placeholder="Search datasets..."
+                    value="{{ request.args.get('search', '') }}"
+                >
+
+                <select name="sort" onchange="this.form.submit()">
+
+                <option value="az"
+                    {% if request.args.get("sort") == "az" %}
+                    selected
+                    {% endif %}
+                >
+                    A-Z
+                </option>
+
+                <option value="za"
+                    {% if request.args.get("sort") == "za" %}
+                    selected
+                    {% endif %}
+                >
+                    Z-A
+                </option>
+
+                </select>
+            </form>
+
+        </div>
+
+        <div class="dataset-grid">
+
+            {% for dataset in datasets %}
+
+            {% set item_path = 'datasets/' ~ selected_type ~ '/' ~ dataset %}
+
+            <div class="dataset-card">
+
+                <div class="item-info">
+                    
+                    <a href="{{ url_for(
+                    'explorer',
+                    type=selected_type,
+                    dataset=dataset
+                    ) }}">
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                    ) }}" alt="">
+
+                    <h4 title="{{ dataset }}">
+                    {{ dataset }}
+                    </h4>
+                    </a>
+
+                </div>
+
+                <div class="item-menu">
+
+                    <button class="menu-btn">
+                        ⋮
+                    </button>
+
+                    <div class="menu-dropdown">
+
+                    <a href="#" onclick="renameItem('{{ item_path }}')">
+                        Rename
+                    </a>
+
+                    <a href="{{ url_for(
+                        'delete_item',
+                        path='datasets/' ~ selected_type ~ '/' ~ dataset
+                    ) }}"
+                        onclick="return confirm(
+                            'Delete dataset?'
+                    )">
+                        Delete
+                    </a>
+
+                    <a href="{{ url_for(
+                        'download_item',
+                        path='datasets/' ~ selected_type ~ '/' ~ dataset
+                    ) }}">
+                        Download
+                    </a>
+
+                    <a href="#"
+                        onclick="showProperties('{{ item_path }}')">
+                        Properties
+                    </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% if folders %}
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+
+            <h2>Classes / Folders</h2>
+
+            <form method="GET" class="search-form">
+
+                {% if request.args.get('search') %}
+                <input
+                    type="hidden"
+                    name="search"
+                    value="{{ request.args.get('search') }}"
+                >
+                {% endif %}
+
+                <input
+                    type="hidden"
+                    name="type"
+                    value="{{ selected_type }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="dataset"
+                    value="{{ selected_dataset }}"
+                >
+
+                <input
+                    type="text"
+                    name="folder_search"
+                    class="search-input"
+                    placeholder="Search folders..."
+                    value="{{ request.args.get(
+                        'folder_search',
+                        ''
+                    ) }}"
+                >
+            </form>
+
+        </div>
+
+        <div class="dataset-grid">
+
+        {% for folder in folders %}
+
+        {% set item_path = 'datasets/' ~ selected_type ~ '/' ~ selected_dataset ~ '/' ~ folder %}
+
+        <div class="dataset-card">
+
+            <div class="item-info">
+                <a href="{{ url_for(
+                'explorer',
+                type=selected_type,
+                dataset=selected_dataset,
+                folder=folder
+            ) }}">
+
+                <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                ) }}" alt="">
+
+                <h4 title="{{ folder }}">
+                    {{ folder }}
+                </h4>
+
+            </a>
+            </div>
+
+            <div class="item-menu">
+
+                <button class="menu-btn">
+                    ⋮
+                </button>
+
+                <div class="menu-dropdown">
+
+                <a href="#" onclick="renameItem('{{ item_path }}')">
+                    Rename
+                </a>
+
+                <a href="{{ url_for(
+                    'delete_item',
+                    path=item_path
+                    ) }}"
+                    onclick="return confirm(
+                    'Delete this item?'
+                    )">
+                    Delete
+                </a>
+
+                <a href="{{ url_for(
+                    'download_item',
+                    path=item_path
+                ) }}">
+                    Download
+                </a>
+
+                <a href="#"
+                    onclick="showProperties('{{ item_path }}')">
+                    Properties
+                </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    </div>
+    {% endif %}
+
+
+    {% if files %}
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+
+            <h2>Files ({{ files|length }})</h2>
+
+            <form method="GET" class="search-form">
+
+                {% if request.args.get('search') %}
+                <input
+                    type="hidden"
+                    name="search"
+                    value="{{ request.args.get('search') }}"
+                >
+                {% endif %}
+
+                {% if request.args.get('folder_search') %}
+                <input
+                    type="hidden"
+                    name="folder_search"
+                    value="{{ request.args.get('folder_search') }}"
+                >
+                {% endif %}
+
+                <input
+                    type="hidden"
+                    name="type"
+                    value="{{ selected_type }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="dataset"
+                    value="{{ selected_dataset }}"
+                >
+
+                {% if selected_folder %}
+                <input
+                    type="hidden"
+                    name="folder"
+                    value="{{ selected_folder }}"
+                >
+                {% endif %}
+
+                <input
+                    type="text"
+                    name="file_search"
+                    class="search-input"
+                    placeholder="Search files..."
+                    value="{{ request.args.get(
+                        'file_search',
+                        ''
+                    ) }}"
+                >
+            </form>
+
+        </div>
+
+        <div class="file-list">
+
+            {% for file in files %}
+            {% set item_path = 'datasets/' ~ file.path %}
+            <div class="file-item">
+                <div class="file-thumbnail">
+
+                {% if file.thumbnail %}
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename=file.thumbnail
+                    ) }}">
+
+                {% elif file.icon %}
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename=file.icon
+                    ) }}">
+
+                {% else %}
+
+                    <img src="{{ url_for(
+                        'dataset_file',
+                        filepath=file.path
+                    ) }}">
+
+                {% endif %}
+
+                </div>
+
+                <div class="file-info">
+                    <h4 title="{{ file.name }}">
+                    {{ file.name }}
+                    </h4>
+
+                    <p>
+                        {{ file.extension }}
+                        •
+                        {{ file.width }}×{{ file.height }}
+                        •
+                        {{ file.size }}
+                    </p>
+
+                </div>
+
+                <div class="item-menu">
+
+                    <button class="menu-btn">
+                        ⋮
+                    </button>
+
+                    <div class="menu-dropdown">
+
+                        <a href="#" onclick="renameItem('{{ item_path }}')">
+                            Rename
+                        </a>
+
+                        <a href="{{ url_for(
+                            'delete_item',
+                            path=item_path
+                            ) }}"
+                            onclick="return confirm(
+                                'Delete this item?'
+                        )">
+                            Delete
+                        </a>
+
+                        <a href="{{ url_for(
+                            'download_item',
+                            path=item_path
+                        ) }}">
+                            Download
+                        </a>
+
+                        <a href="#"
+                            onclick="showProperties('{{ item_path }}')">
+                            Properties
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>    
+    {% endif %}
+
+</div>
+
+<div id="propertiesModal" class="properties-modal">
+
+    <div class="properties-box">
+
+        <h3>Properties</h3>
+
+        <div id="propertiesContent">
+        </div>
+
+        <button type="button" 
+        onclick="closeProperties()">
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function showProperties(path){
+
+    fetch(
+        "/properties?path=" +
+        encodeURIComponent(path)
+    )
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        document.getElementById(
+            "propertiesContent"
+        ).innerHTML = `
+            <p><strong>Name:</strong> ${data.name}</p>
+            <p><strong>Path:</strong> ${data.path}</p>
+            <p><strong>Size:</strong> ${data.size}</p>
+            <p><strong>File:</strong> ${data.is_file}</p>
+            <p><strong>Folder:</strong> ${data.is_folder}</p>
+        `;
+
+        document.getElementById(
+            "propertiesModal"
+        ).style.display = "flex";
+    });
+}
+
+function closeProperties(){
+
+    document.getElementById(
+        "propertiesModal"
+    ).style.display = "none";
+}
+
+let searchTimer;
+
+document.querySelectorAll(
+    ".search-input"
+).forEach(input => {
+
+    input.addEventListener(
+        "input",
+        function () {
+
+            clearTimeout(
+                searchTimer
+            );
+
+            searchTimer = setTimeout(
+                () => {
+
+                    this.form.submit();
+
+                },
+                1000
+            );
+
+        }
+    );
+
+});
+
+</script>
+{% endblock %}

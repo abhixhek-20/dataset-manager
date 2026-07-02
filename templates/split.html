@@ -1,0 +1,699 @@
+{% extends "base.html" %}
+
+{% block title %}
+Generate Split
+{% endblock %}
+
+{% block content %}
+
+<div class="explorer-container">
+    <div class="datatype_content">
+        <h2>Dataset Types</h2>
+
+        <div class="datatype_grid">
+
+            <div class="image-datatype">
+                <a href="{{ url_for('split', type='images') }}">
+                    <img src="{{ url_for('static', filename='images/Images.png') }}">
+                    Images
+                    <p>{{ counts.images }} Datasets</p>
+                </a>
+            </div>
+
+            <div class="video-datatype">
+                <a href="{{ url_for('split', type='videos') }}">
+                    <img src="{{ url_for('static', filename='images/Video.png') }}">
+                    Videos
+                    <p>{{ counts.videos }} Datasets</p>
+                </a>
+            </div>
+
+            <div class="text-datatype">
+                <a href="{{ url_for('split', type='texts') }}">
+                    <img src="{{ url_for('static', filename='images/Text.png') }}">
+                    Texts
+                    <p>{{ counts.texts }} Datasets</p>
+                </a>
+            </div>
+
+            <div class="audio-datatype">
+                <a href="{{ url_for('split', type='audio') }}">
+                    <img src="{{ url_for('static', filename='images/Audio.png') }}">
+                    Audio
+                    <p>{{ counts.audio }} Datasets</p>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>{{ selected_type.title() }} Datasets</h2>
+        </div>
+
+        <div class="dataset-grid">
+
+            {% for dataset in datasets %}
+
+            {% set item_path = 'datasets/' ~ selected_type ~ '/' ~ dataset %}
+
+            <div class="dataset-card">
+
+                <div class="item-info">
+
+                    <a href="{{ url_for(
+                    'split',
+                    type=selected_type,
+                    dataset=dataset
+                    ) }}">
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                    ) }}">
+
+                    <h4>{{ dataset }}</h4>
+                    </a>
+
+                </div>
+
+                <div class="item-menu" style="top: 28%;" >
+
+                    <button class="menu-btn">
+                        ⋮
+                    </button>
+
+                    <div class="menu-dropdown">
+
+                    <a href="#"
+                    onclick="renameItem('{{ item_path }}')">
+                        Rename
+                    </a>
+
+                    <a href="{{ url_for(
+                    'delete_item',
+                    path=item_path
+                    ) }}"
+                    onclick="return confirm(
+                        'Delete this item?'
+                    )">
+                        Delete
+                    </a>
+
+                    <a href="{{ url_for(
+                    'download_item',
+                    path=item_path
+                    ) }}">
+                        Download
+                    </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% if selected_dataset %}
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>Split Configuration</h2>
+        </div>
+
+        <br>
+
+        <div class="split-details">
+            <p>
+                Selected Dataset :
+                {{ selected_dataset }}
+            </p>
+
+            <p>
+                Total Files :
+                {{ total_files }}
+            </p>
+
+            <p>
+                Total Classes :
+                {{ total_classes }}
+            </p>
+        </div>
+
+        <br>
+
+        <form method="POST">
+            <div class="form-grid">
+                <div class="split-form">
+                    <label>Training :</label>
+                    <input type="number" name="train_percent" value="{{ train_percent }}">
+                    <label>%</label>
+                </div>
+
+                <div class="split-form">
+                    <label>Validation :</label>
+                    <input type="number" name="validation_percent" value="{{ val_percent }}">
+                    <label>%</label>
+                </div>
+
+                <div class="split-form">
+                    <label>Testing :</label>
+                    <input type="number" name="test_percent" value="{{ test_percent }}">
+                    <label>%</label>
+                </div>
+
+                <input
+                    type="hidden"
+                    name="dataset_type"
+                    value="{{ selected_type }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="dataset_name"
+                    value="{{ selected_dataset }}"
+                >
+            </div>
+
+            <br>
+
+            
+            <button class="split-button" type="submit">
+                Generate Split
+            </button>
+            
+        </form>
+    </div>
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>Available Splits</h2>
+        </div>
+
+        <div class="dataset-grid">
+
+            {% for split in available_splits %}
+
+            {% set item_path = 'splits/' ~ selected_dataset ~ '/' ~ split %}
+
+            <div class="dataset-card">
+
+                <div class="item-info">
+                    <a href="{{ url_for(
+                    'split',
+                    type=selected_type,
+                    dataset=selected_dataset,
+                    split_name=split,
+                    ) }}">
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                    ) }}">
+                
+                    <h4>{{ split }}</h4>
+                    </a>
+                </div>
+
+                <div class="item-menu" style="top: 28%;" >
+
+                    <button class="menu-btn">
+                        ⋮
+                    </button>
+
+                    <div class="menu-dropdown">
+
+                    <a href="#"
+                    onclick="renameItem('{{ item_path }}')">
+                        Rename
+                    </a>
+
+                    <a href="{{ url_for(
+                        'delete_item',
+                    path=item_path
+                    ) }}"
+                    onclick="return confirm(
+                        'Delete this item?'
+                    )">
+                        Delete
+                    </a>
+
+                    <a href="{{ url_for(
+                    'download_item',
+                    path=item_path
+                    ) }}">
+                        Download
+                    </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% if selected_split_name and not selected_split_folder %}
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>{{ selected_split_name }}</h2>
+        </div>
+
+        <div class="dataset-grid">
+
+            <div class="dataset-card">
+
+                <div class="item-info">
+                    <a href="{{ url_for(
+                    'split',
+                    type=selected_type,
+                    dataset=selected_dataset,
+                    split_name=selected_split_name,
+                    split_folder='train'
+                    ) }}">
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                    ) }}">
+
+                    {% set item_path = 'splits/' ~ selected_dataset ~ '/' ~ selected_split_name ~ '/train' %}
+
+                    <h4>Train</h4>
+                    </a>
+                </div>
+
+                <div class="item-menu" style="top: 28%;" >
+
+                    <button class="menu-btn">
+                        ⋮
+                    </button>
+
+                    <div class="menu-dropdown">
+
+                        <a href="#"
+                        onclick="renameItem('{{ item_path }}')">
+                            Rename
+                        </a>
+
+                        <a href="{{ url_for(
+                        'delete_item',
+                        path=item_path
+                        ) }}"
+                        onclick="return confirm(
+                        'Delete this item?'
+                        )">
+                            Delete
+                        </a>
+
+                        <a href="{{ url_for(
+                        'download_item',
+                        path=item_path
+                        ) }}">
+                            Download
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="dataset-card">
+
+                <div class="item-info">
+                    <a href="{{ url_for(
+                    'split',
+                    type=selected_type,
+                    dataset=selected_dataset,
+                    split_name=selected_split_name,
+                    split_folder='validation'
+                    ) }}">
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                    ) }}">
+
+                    {% set item_path = 'splits/' ~ selected_dataset ~ '/' ~ selected_split_name ~ '/validation' %}
+
+                    <h4>Validation</h4>
+                    </a>
+                </div>
+
+                <div class="item-menu" style="top: 28%;" >
+
+                    <button class="menu-btn">
+                        ⋮
+                    </button>
+
+                    <div class="menu-dropdown">
+
+                        <a href="#"
+                        onclick="renameItem('{{ item_path }}')">
+                            Rename
+                        </a>
+
+                        <a href="{{ url_for(
+                            'delete_item',
+                            path=item_path
+                            ) }}"
+                            onclick="return confirm(
+                                'Delete this item?'
+                        )">
+                            Delete
+                        </a>
+
+                        <a href="{{ url_for(
+                        'download_item',
+                        path=item_path
+                        ) }}">
+                            Download
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="dataset-card">
+
+                <div class="item-info">
+                    <a href="{{ url_for(
+                    'split',
+                    type=selected_type,
+                    dataset=selected_dataset,
+                    split_name=selected_split_name,
+                    split_folder='test'
+                    ) }}">
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                    ) }}">
+
+                    {% set item_path = 'splits/' ~ selected_dataset ~ '/' ~ selected_split_name ~ '/test' %}
+
+                    <h4>Test</h4>
+                    </a>
+                </div>
+
+                <div class="item-menu" style="top: 28%;" >
+
+                    <button class="menu-btn">
+                        ⋮
+                    </button>
+
+                    <div class="menu-dropdown">
+
+                        <a href="#"
+                        onclick="renameItem('{{ item_path }}')">
+                            Rename
+                        </a>
+
+                        <a href="{{ url_for(
+                            'delete_item',
+                            path=item_path
+                            ) }}"
+                            onclick="return confirm(
+                                'Delete this item?'
+                            )">
+                            Delete
+                        </a>
+
+                        <a href="{{ url_for(
+                        'download_item',
+                        path=item_path
+                        ) }}">
+                            Download
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    {% if split_generated %}
+
+    <div class="dataset-content" id="split-results">
+
+        <div class="dataset-header">
+            <h2>Split Results</h2>
+        </div>
+
+        <div class="dataset-grid">
+
+            <div class="split-result">
+                <p>Train Files: {{ train_result }}</p>
+            </div>
+
+            <div class="split-result">
+                <p>Validation Files: {{ validation_result }}</p>
+            </div>
+
+            <div class="split-result">
+                <p>Test Files: {{ test_result }}</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    {% if selected_split_folder and split_classes and not selected_class %}
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>Classes</h2>
+        </div>
+
+        <div class="dataset-grid">
+
+            {% for cls in split_classes %}
+            {% set item_path = 'splits/' ~ selected_dataset ~ '/' ~ selected_split_name ~ '/' ~ selected_split_folder ~ '/' ~ cls %}
+
+            <div class="dataset-card">
+
+                <div class="item-info">
+                    <a href="{{ url_for(
+                    'split',
+                    type=selected_type,
+                    dataset=selected_dataset,
+                    split_name=selected_split_name,
+                    split_folder=selected_split_folder,
+                    class_name=cls
+                    ) }}">
+
+                    <img src="{{ url_for(
+                    'static',
+                    filename='images/Folder.png'
+                    ) }}">
+
+                    <h4>{{ cls }}</h4>
+                    </a>
+                </div>
+
+                <div class="item-menu" style="top: 28%;" >
+
+                    <button class="menu-btn">
+                        ⋮
+                    </button>
+
+                    <div class="menu-dropdown">
+
+                        <a href="#"
+                        onclick="renameItem('{{ item_path }}')">
+                            Rename
+                        </a>
+
+                        <a href="{{ url_for(
+                            'delete_item',
+                            path=item_path
+                            ) }}"
+                            onclick="return confirm(
+                                'Delete this item?'
+                            )">
+                            Delete
+                        </a>
+
+                        <a href="{{ url_for(
+                        'download_item',
+                        path=item_path
+                        ) }}">
+                            Download
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    {% if selected_split_folder and selected_class and split_files %}
+
+    <div class="dataset-content">
+
+        <div class="dataset-header">
+            <h2>
+                {{ selected_split_folder.title() }}
+                Files
+                ({{ split_files|length }})
+            </h2>
+        </div>
+
+        <div class="file-list">
+
+            {% for file in split_files %}
+
+            {% set item_path = 'splits/' ~ file.path %}
+
+            <div class="file-item">
+
+                {% if file.thumbnail %}
+
+                <img
+                    class="file-thumbnail"
+                    src="{{ STORAGE_SERVER }}/static/{{ file.thumbnail }}"
+                >
+
+                {% elif file.icon %}
+
+                <img
+                    class="file-thumbnail"
+                    src="{{ url_for(
+                        'static',
+                        filename=file.icon
+                    ) }}"
+                >
+
+                {% elif file.extension in ['PNG','JPG','JPEG','WEBP'] %}
+
+                <img
+                    class="file-thumbnail"
+                    src="{{ url_for(
+                        'split_file',
+                        filepath=file.path
+                    ) }}"
+                >
+
+                {% else %}
+
+                <img
+                    class="file-thumbnail"
+                    src="{{ url_for(
+                        'static',
+                        filename='images/File.png'
+                    ) }}"
+                >
+
+                {% endif %}
+
+                <div class="file-info">
+
+                    <h4>{{ file.name }}</h4>
+
+                    <p>
+                        {{ file.extension }}
+                        {% if file.width %}
+                        · {{ file.width }}×{{ file.height }}
+                        {% endif %}
+                        · {{ file.size }}
+                    </p>
+
+                </div>
+
+                <div class="item-menu">
+
+                    <button class="menu-btn">
+                        ⋮
+                    </button>
+
+                    <div class="menu-dropdown">
+
+                        <a href="#"
+                        onclick="renameItem('{{ item_path }}')">
+                            Rename
+                        </a>
+
+                        <a href="{{ url_for(
+                            'delete_item',
+                            path=item_path
+                            ) }}"
+                            onclick="return confirm(
+                                'Delete this item?'
+                        )">
+                            Delete
+                        </a>
+
+                        <a href="{{ url_for(
+                        'download_item',
+                        path=item_path
+                        ) }}">
+                            Download
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    {% if split_generated %}
+<script>
+    document.getElementById(
+        "split-results"
+    ).scrollIntoView({
+        behavior: "smooth"
+    });
+</script>
+{% endif %}
+
+{% endif %}
+
+</div>
+
+{% endblock %}
